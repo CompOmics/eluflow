@@ -1,0 +1,52 @@
+[project]
+name = "eluflow"
+description = "Transformer models for SMILES"
+readme = "README.md"
+license = { file = "LICENSE" }
+dynamic = ["version"]
+authors = [
+    {name = "Alexander Kensert", email = "alexander.kensert@gmail.com"}
+]
+keywords = [
+    "python",
+    "machine-learning",
+    "deep-learning",
+    "transformers",
+    "smiles",
+    "molecules",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "tensorflow>=2.16,<2.21",
+    "tensorflow-text>=2.16,<2.21",
+    "keras-hub>=0.29",
+    "rdkit>=2023.9.5",
+    "pandas>=1.0.3",
+    "ipython>=8.12.0",
+    "scikit-learn>=1.7.0"
+]
+
+[project.optional-dependencies]
+gpu = ["tensorflow[and-cuda]>=2.16,<2.21"]
+
+[tool.setuptools.dynamic]
+version = { attr = "eluflow.__version__" }
+
+[project.urls]
+Homepage = "https://github.com/compomics/eluflow"
+
+[tool.setuptools.packages.find]
+include = ["eluflow*"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
