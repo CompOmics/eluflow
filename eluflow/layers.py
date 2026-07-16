@@ -60,7 +60,7 @@ class StringVectorizer(keras.layers.TextVectorization):
 
 
 @keras.saving.register_keras_serializable(package='eluflow')
-class Transformer(keras.layers.Layer):
+class TransformerBlock(keras.layers.Layer):
     '''Transformer decoder.
     
     Args:
@@ -198,25 +198,15 @@ class RotaryMultiHeadAttention(keras.layers.MultiHeadAttention):
         return_attention_scores: bool = False,
         use_causal_mask: bool = False,
     ) -> tuple[tf.Tensor, tf.Tensor]:
-        if self.use_rotary_embedding:
-            query = self.rotary_embedding(query)
-            key = self.rotary_embedding(key)
         return super()._compute_attention(
-            query=query, 
-            key=key, 
+            query=self.rotary_embedding(query),
+            key=self.rotary_embedding(key),
             value=value, 
             attention_mask=attention_mask, 
             training=training,
             use_causal_mask=use_causal_mask,
             return_attention_scores=return_attention_scores,
         )
-    
-    def get_config(self) -> dict:
-        config = super().get_config()
-        config.update({
-            "rotary_embedding_param": self.rotary_embedding_param,
-        })
-        return config
 
 
 @keras.saving.register_keras_serializable(package='eluflow')
