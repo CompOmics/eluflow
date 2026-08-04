@@ -106,16 +106,16 @@ class TransformerBlock(keras.layers.Layer):
         self.dropout_1 = keras.layers.Dropout(self.dropout_rate)
         self.dropout_2 = keras.layers.Dropout(self.dropout_rate)
 
-    def call(self, inputs: tf.Tensor, use_causal_mask: bool = False) -> tf.Tensor:
+    def call(self, inputs: tf.Tensor, **kwargs) -> tf.Tensor:
         if self.normalize_first:
             x = self.layernorm_1(inputs)
-            attention = self.self_attention(x, x, use_causal_mask=use_causal_mask)
+            attention = self.self_attention(x, x, **kwargs)
             intermediate = inputs + self.dropout_1(attention)
             x = self.layernorm_2(intermediate)
             out = self.feedforward(x)
             return intermediate + self.dropout_2(out)
         else:
-            attention = self.self_attention(inputs, inputs, use_causal_mask=use_causal_mask)
+            attention = self.self_attention(inputs, inputs, **kwargs)
             intermediate = self.layernorm_1(inputs + self.dropout_1(attention))
             out = self.feedforward(intermediate)
             return self.layernorm_2(intermediate + self.dropout_2(out))
@@ -195,8 +195,7 @@ class RotaryMultiHeadAttention(keras.layers.MultiHeadAttention):
         value: tf.Tensor, 
         attention_mask: tf.Tensor | None = None, 
         training: bool | None = None,
-        return_attention_scores: bool = False,
-        use_causal_mask: bool = False,
+        **kwargs,
     ) -> tuple[tf.Tensor, tf.Tensor]:
         return super()._compute_attention(
             query=self.rotary_embedding(query),
@@ -204,8 +203,7 @@ class RotaryMultiHeadAttention(keras.layers.MultiHeadAttention):
             value=value, 
             attention_mask=attention_mask, 
             training=training,
-            use_causal_mask=use_causal_mask,
-            return_attention_scores=return_attention_scores,
+            **kwargs,
         )
 
 
