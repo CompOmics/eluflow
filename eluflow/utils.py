@@ -1,5 +1,5 @@
+import keras
 from rdkit import Chem
-
 
 
 def permute_smiles(
@@ -23,12 +23,20 @@ def permute_smiles(
             Number of permuted SMILES. If None, a single random
             SMILES is generated and returned.
     '''
+    if keras.ops.is_tensor(smiles):
+        # For tf.py_function input. Only in eager mode.
+        smiles = smiles.numpy().decode('utf-8')
+        
     random_seed = random_seed or 0
-    num_smiles = num_smiles or 1 
+    num_smiles_int = num_smiles or 1 
     mol = Chem.MolFromSmiles(smiles)
+    
+    if mol is None:
+        raise ValueError(f'Could not permute SMILES: {smiles}')
+        
     random_smiles = Chem.MolToRandomSmilesVect(
         mol, 
-        num_smiles, 
+        num_smiles_int, 
         randomSeed=random_seed, 
         isomericSmiles=isomeric_smiles,
         kekuleSmiles=kekule_smiles,
