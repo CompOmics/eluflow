@@ -47,14 +47,6 @@ class StringVectorizer(keras.layers.TextVectorization):
             split=split,
             standardize=standardize,
             name=name,
-            encoding='utf-8',
-            ngrams=None,
-            max_tokens=None,
-            output_mode='int',
-            pad_to_max_tokens=False,
-            idf_weights=None,
-            sparse=False,
-            ragged=False,
             **kwargs,
         )
 
