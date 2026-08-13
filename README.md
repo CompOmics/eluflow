@@ -1,4 +1,4 @@
-<img src="https://github.com/compomics/eluflow/blob/main/docs/_static/eluflow-logo.png" alt="eluflow-logo" width="80%">
+<img src="https://github.com/compomics/eluflow/blob/main/docs/_static/eluflow-logo.png" alt="eluflow-logo" width="85%">
 
 A python package for building transformer models on SMILES.
 
