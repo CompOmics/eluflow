@@ -98,19 +98,37 @@ class TransformerBlock(keras.layers.Layer):
         self.dropout_1 = keras.layers.Dropout(self.dropout_rate)
         self.dropout_2 = keras.layers.Dropout(self.dropout_rate)
 
-    def call(self, inputs: tf.Tensor, use_causal_mask: bool = False) -> tf.Tensor:
-        if self.normalize_first:
-            x = self.layernorm_1(inputs)
-            attention = self.self_attention(x, x, use_causal_mask=use_causal_mask)
-            intermediate = inputs + self.dropout_1(attention)
-            x = self.layernorm_2(intermediate)
-            out = self.feedforward(x)
-            return intermediate + self.dropout_2(out)
-        else:
-            attention = self.self_attention(inputs, inputs, use_causal_mask=use_causal_mask)
-            intermediate = self.layernorm_1(inputs + self.dropout_1(attention))
-            out = self.feedforward(intermediate)
-            return self.layernorm_2(intermediate + self.dropout_2(out))
+    def call(
+        self, 
+        inputs: tf.Tensor, 
+        use_causal_mask: bool = False, 
+        return_attention_scores: bool = False
+    ) -> tf.Tensor | tuple[tf.Tensor, tf.Tensor]:
+        
+        attn_inputs = self.layernorm_1(inputs) if self.normalize_first else inputs
+        
+        attn_outputs = self.self_attention(
+            attn_inputs, 
+            attn_inputs, 
+            use_causal_mask=use_causal_mask,
+            return_attention_scores=return_attention_scores
+        )
+        
+        attention = attn_outputs[0] if return_attention_scores else attn_outputs
+        attn_scores = attn_outputs[1] if return_attention_scores else None
+    
+        intermediate = inputs + self.dropout_1(attention)
+        if not self.normalize_first:
+            intermediate = self.layernorm_1(intermediate)
+    
+        ff_inputs = self.layernorm_2(intermediate) if self.normalize_first else intermediate
+        out = self.feedforward(ff_inputs)
+    
+        final_out = intermediate + self.dropout_2(out)
+        if not self.normalize_first:
+            final_out = self.layernorm_2(final_out)
+    
+        return (final_out, attn_scores) if return_attention_scores else final_out
 
     def get_config(self) -> dict:
         config = super().get_config()
